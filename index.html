@@ -25,6 +25,7 @@ dialog label{display:block;margin:10px 0;font-size:.9rem;color:var(--mute)}dialo
 #monbar{display:flex;gap:8px;margin-top:12px}#monbar #mon{flex:1;margin:0;text-align:center;text-align-last:center}#prev,#next{width:56px;border-radius:30px;font-size:1.6rem;line-height:1;color:var(--a);font-weight:700}
 [data-a]{cursor:pointer}.row[data-a]:active,div[data-a]:active,#tot:active{opacity:.55}#tot{cursor:pointer}
 html:has(dialog[open]),html:has(dialog[open]) body{overflow:hidden;overscroll-behavior:none}dialog{overflow-y:auto;overscroll-behavior:contain}
+.pie{display:flex;align-items:center;gap:12px;margin-bottom:8px}.pie .donut{flex:none;width:140px;height:140px;margin:0}.pie .donut div{width:96px;height:96px}.pie ul{flex:1;min-width:0;list-style:none;margin:0;padding:0;font-size:.85rem}.pie li{display:flex;gap:6px;align-items:flex-start;padding:2px 0}.pie li i{flex:none;width:11px;height:11px;border-radius:3px;margin-top:5px}.pie li span{flex:1;min-width:0}
 </style></head><body>
 <header><section style="position:relative"><h1>টাকার খাতা <span id="who"></span></h1><div style="font-size:.85rem;opacity:.8">দুজনের হিসাব, এক সংসার</div><a href="./" style="position:absolute;top:12px;right:46px;color:#fff;border:1px solid #fff8;border-radius:20px;padding:2px 12px;text-decoration:none;font-size:.85rem">⇄ বদলান</a><div>হাতে মোট টাকা</div><div class="big" id="tot"></div><button id="sync" aria-label="সিঙ্ক অবস্থা" title="সিঙ্ক অবস্থা" style="position:absolute;top:16px;right:16px;width:18px;height:18px;border-radius:50%;padding:0;border:2px solid #fff;background:#e0524a"></button></section></header>
 <main><div id="monbar"><button id="prev" aria-label="আগের মাস">‹</button><select id="mon" aria-label="মাস"></select><button id="next" aria-label="পরের মাস">›</button></div><div id="v"></div></main><div id="dock"><nav id="nav"></nav><button id="add" aria-label="নতুন লেনদেন">+</button></div><div id="toast" role="status"></div><dialog id="dlg"></dialog><input type="file" id="file" accept=".json,application/json" hidden>
@@ -97,7 +98,8 @@ function backup(){const a=document.createElement('a');a.href=URL.createObjectURL
 $('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=JSON.parse(await f.text());if(!valid(d))throw 0;if(confirm(WHO+'-এর এখনকার সব তথ্য বদলে ব্যাকআপের তথ্য বসবে। ঠিক আছে?')){D=d;broken=false;mon='';save();draw()}}catch{alert('এটা সঠিক ব্যাকআপ ফাইল নয়।')}};
 function donut(a){const t=a.reduce((s,x)=>s+x[1],0);if(!t)return'';const C=['#e0524a','#d98e0b','#0e9f75','#3b7dd8','#8b62c9','#1a9fb0','#c45583','#7d9a2c'];let p=0;
 const top=a.slice(0,7).map(x=>x[1]),rest=t-top.reduce((s,x)=>s+x,0);if(rest>0)top.push(rest);
-return`<div class="donut" style="background:conic-gradient(${top.map((v,i)=>`${C[i]} ${p}% ${p+=v/t*100}%`).join(',')})"><div><small>মোট</small>${tk(t)}</div></div>`}
+const names=a.slice(0,7).map(x=>x[0]);if(rest>0)names.push("বাকি সব");
+return`<div class="pie"><div class="donut" style="background:conic-gradient(${top.map((v,i)=>`${C[i]} ${p}% ${p+=v/t*100}%`).join(',')})"><div><small>মোট</small>${tk(t)}</div></div><ul>${names.map((n,i)=>`<li><i style="background:${C[i]}"></i><span>${esc(n)}</span><b>${Math.round(top[i]/t*100).toLocaleString('bn-BD')}%</b></li>`).join('')}</ul></div>`}
 // কোনো অঙ্কে চাপলে তার পেছনের লেনদেনগুলো দেখায়
 function drill(title,list,extra=''){const d=$('dlg');if(d.open)d.close();
 const one=new Set(list.map(x=>x.type)).size==1;
