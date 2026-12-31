@@ -41,17 +41,18 @@ d.firstChild.onsubmit=e=>{e.preventDefault();const o=Object.fromEntries(new Form
 function txForm(t,preset={}){const v=t||{date:new Date().toLocaleDateString('en-CA'),type:'খরচ',acc:D.accounts[0]?.name,amt:'',...preset};
 const open=v=>{const names=[...new Set(['',v.person||'',...D.people.map(p=>p.name)])];
 form(t?'লেনদেন বদলান':'নতুন লেনদেন',[['type','ধরন','',TYPES],['cat','খাত','',[...new Set([...(D.types[v.type]||[]),v.cat].filter(Boolean))]],['amt','টাকা','number'],['date','তারিখ','date'],['acc','অ্যাকাউন্ট','',D.accounts.map(a=>a.name)],['to','কোন অ্যাকাউন্টে (ট্রান্সফার)','',['',...D.accounts.map(a=>a.name)]],['person','ব্যক্তি (ধার হলে)','',names],['desc','বিবরণ']],v,o=>{if(!(o.amt>0)||!o.date){alert('টাকা ও তারিখ দিন।');return false}if(o.type=='ট্রান্সফার'&&(!o.to||o.to==o.acc)){alert('অন্য একটি অ্যাকাউন্ট বাছুন।');return false}t?Object.assign(t,o):D.tx.push({id:uid(),...o})},t&&(()=>D.tx=D.tx.filter(x=>x!=t)));
-const NEW='＋ নতুন যোগ করুন';for(const k of ['cat','acc','to','person']){const el=$('dlg').querySelector('[name='+k+']');el.add(new Option(NEW,NEW));if(el.options[0].value==NEW){el.add(new Option('—',''),0);el.value=''}let last=el.value;
-el.onchange=()=>{if(el.value!=NEW){last=el.value;return}const n=(prompt('নতুন নাম লিখুন')||'').trim();if(!n||n==NEW){el.value=last;return}
-if(k=='cat'){const a=(D.types[v.type]||=[]);if(!a.includes(n))a.push(n)}else if(k=='person'){if(!D.people.some(p=>p.name==n))D.people.push({name:n,owe:0,get:0,due:'',note:''})}else if(!D.accounts.some(a=>a.name==n))D.accounts.push({name:n,open:0});
-save();if(![...el.options].some(o=>o.value==n))el.add(new Option(n,n),el.options.length-1);el.value=last=n}}
-for(const [k,label] of [['cat','খাত'],['acc','অ্যাকাউন্ট'],['person','ব্যক্তি']]){const el=$('dlg').querySelector('[name='+k+']'),b=document.createElement('button');b.type='button';b.textContent='🗑 বাছাই করা '+label+' মুছুন';b.style.cssText='margin-top:4px;font-size:.85rem;color:var(--r)';el.parentNode.after(b);
-b.onclick=()=>{const n=el.value;if(!n||n==NEW)return;
+const NEW='＋ নতুন যোগ করুন',DEL='🗑 বাছাই করা নামটি মুছুন',box=k=>$('dlg').querySelector('[name='+k+']');
+const remove=(k,el,n)=>{if(!n)return;
 if(k=='acc'&&D.tx.some(x=>x.acc==n||x.to==n))return alert('এই অ্যাকাউন্টে লেনদেন আছে, মোছা যাবে না।');
 if(k=='person'){const p=D.people.find(p=>p.name==n);if(D.tx.some(x=>x.person==n)||p&&(p.owe||p.get))return alert('এই ব্যক্তির হিসাব আছে, মোছা যাবে না।')}
 if(!confirm('“'+n+'” তালিকা থেকে মুছবেন?'))return;
-if(k=='cat'){D.types[v.type]=(D.types[v.type]||[]).filter(c=>c!=n);if(v.type=='খরচ')delete D.budgets[n]}else if(k=='acc'){D.accounts=D.accounts.filter(a=>a.name!=n);const o=[...$('dlg').querySelector('[name=to]').options].find(o=>o.value==n);if(o)o.remove()}else D.people=D.people.filter(p=>p.name!=n);
-el.remove(el.selectedIndex);if(!el.options.length||el.options[0].value==NEW)el.add(new Option('—',''),0);el.selectedIndex=0;el.onchange();save();draw()}}
+if(k=='cat'){D.types[v.type]=(D.types[v.type]||[]).filter(c=>c!=n);if(v.type=='খরচ')delete D.budgets[n]}else if(k=='acc'){D.accounts=D.accounts.filter(a=>a.name!=n);[...box('to').options].filter(o=>o.value==n).forEach(o=>o.remove())}else D.people=D.people.filter(p=>p.name!=n);
+el.remove(el.selectedIndex);if(el.options[0].value==NEW)el.add(new Option('—',''),0);el.selectedIndex=0;save();draw();return true};
+for(const k of ['cat','acc','to','person']){const el=box(k);el.add(new Option(NEW,NEW));if(el.options[0].value==NEW){el.add(new Option('—',''),0);el.value=''}if(k!='to')el.add(new Option(DEL,DEL));let last=el.value;
+el.onchange=()=>{if(el.value==DEL){el.value=last;if(remove(k,el,last))last=el.value;return}
+if(el.value!=NEW){last=el.value;return}const n=(prompt('নতুন নাম লিখুন')||'').trim();if(!n||n==NEW||n==DEL){el.value=last;return}
+if(k=='cat'){const a=(D.types[v.type]||=[]);if(!a.includes(n))a.push(n)}else if(k=='person'){if(!D.people.some(p=>p.name==n))D.people.push({name:n,owe:0,get:0,due:'',note:''})}else if(!D.accounts.some(a=>a.name==n))D.accounts.push({name:n,open:0});
+save();if(![...el.options].some(o=>o.value==n))el.add(new Option(n,n),[...el.options].findIndex(o=>o.value==NEW));el.value=last=n}}
 $('dlg').querySelector('[name=type]').onchange=e=>{const o=Object.fromEntries(new FormData($('dlg').firstChild));$('dlg').close();open({...o,type:e.target.value,cat:''})}};open(v)}
 function item(list,title,fields,x,rename){form(title,fields,x||{},o=>{if(!o.name||(list.some(y=>y!=x&&y.name==o.name))){alert('আলাদা একটি নাম দিন।');return false}if(x){if(rename&&o.name!=x.name)rename(x.name,o.name);Object.assign(x,o)}else list.push({paid:{},...o})},x&&(()=>{if(list==D.accounts&&D.tx.some(t=>t.acc==x.name||t.to==x.name))return alert('এই অ্যাকাউন্টে লেনদেন আছে, মোছা যাবে না।');list.splice(list.indexOf(x),1)}))}
 function catForm(type,old){form(type+' — খাত',[['name','খাতের নাম']],{name:old},o=>{const a=D.types[type];if(!o.name||(o.name!=old&&a.includes(o.name))){alert('আলাদা একটি নাম দিন।');return false}if(!old)return void a.push(o.name);a[a.indexOf(old)]=o.name;D.tx.forEach(t=>{if(t.type==type&&t.cat==old)t.cat=o.name});if(type=='খরচ'&&old in D.budgets&&o.name!=old){D.budgets[o.name]=D.budgets[old];delete D.budgets[old]}},old&&(()=>{D.types[type]=D.types[type].filter(c=>c!=old);if(type=='খরচ')delete D.budgets[old]}))}
