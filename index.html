@@ -355,6 +355,23 @@ header{padding-top:calc(12px + env(safe-area-inset-top))}
 
 /* KPI Grid */
 .kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:14px}
+.kpi-grid.kpi-5>.kpi:nth-child(5){grid-column:1/-1;display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:12px;row-gap:4px}
+.kpi-grid.kpi-5>.kpi:nth-child(5) .kpi-top{margin-bottom:0;gap:8px}
+.kpi-grid.kpi-5>.kpi:nth-child(5) .kpi-val{text-align:right}
+.kpi-grid.kpi-5>.kpi:nth-child(5) .kpi-sub{grid-column:1/-1;margin-top:2px;justify-content:space-between}
+@media(min-width:640px){
+  .kpi-grid.kpi-5{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .kpi-grid.kpi-5>.kpi{grid-column:span 2}
+  .kpi-grid.kpi-5>.kpi:nth-child(4),.kpi-grid.kpi-5>.kpi:nth-child(5){grid-column:span 3;display:block}
+  .kpi-grid.kpi-5>.kpi:nth-child(5) .kpi-top{margin-bottom:6px}
+  .kpi-grid.kpi-5>.kpi:nth-child(5) .kpi-val{text-align:left}
+  .kpi-grid.kpi-5>.kpi:nth-child(5) .kpi-sub{margin-top:5px;justify-content:flex-start}
+}
+.donut-layout{display:grid;grid-template-columns:1fr;gap:14px;align-items:center}
+@media(min-width:720px){
+  .donut-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+  .donut-layout .donut-bars{margin-top:0!important;padding-left:18px;border-left:1px solid var(--line2)}
+}
 .kpi{
   background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px 15px;
   box-shadow:var(--shadow-sm);cursor:pointer;position:relative;overflow:hidden;transition:.16s ease;
@@ -665,9 +682,14 @@ details.cat-acc .cat-body{padding:4px 14px 14px;display:flex;flex-wrap:wrap;gap:
   .sb-item.on{background:var(--a-soft);color:var(--a)}
   .sb-foot{border-top:1px solid var(--line2);padding-top:12px;display:flex;flex-direction:column;gap:6px}
   #app{margin-left:var(--side-w);max-width:1120px;padding:0 26px}
-  .kpi-grid{grid-template-columns:repeat(4,1fr)}
+  .kpi-grid:not(.kpi-5){grid-template-columns:repeat(4,1fr)}
   .dash-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:14px;align-items:start}
   .dash-grid>.card{margin-bottom:0}
+}
+@media(min-width:1180px){
+  .kpi-grid.kpi-5{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .kpi-grid.kpi-5>.kpi,.kpi-grid.kpi-5>.kpi:nth-child(4),.kpi-grid.kpi-5>.kpi:nth-child(5){grid-column:auto;display:block}
+  .kpi-grid.kpi-5>.kpi .kpi-val{font-size:clamp(1.1rem,1.45vw,1.38rem);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 }
 
 /* Privacy Blur */
@@ -1776,7 +1798,7 @@ const view=[
   const dList=donutMode==='আয়'?of('আয়',a):donutMode==='কন্ট্রিবিউশন'?of('কন্ট্রিবিউশন দিলাম',a):spread(a);
   const chartYr=mon?+mon.slice(0,4):D.year;
 
-  const kpis=`<div class="kpi-grid">
+  const kpis=`<div class="kpi-grid kpi-5">
     <div class="kpi" style="--kc:var(--g)" ${act(()=>drill('মোট আয়',of('আয়',a)))}>
       <div class="kpi-top"><span class="kpi-lbl">মোট আয়</span><span class="kpi-ic">${ico('up','ico-sm')}</span></div>
       <div class="kpi-val money-val">${tk(inc)}</div>
@@ -1796,6 +1818,11 @@ const view=[
       <div class="kpi-top"><span class="kpi-lbl">সঞ্চয় (নিট)</span><span class="kpi-ic">${ico('savings','ico-sm')}</span></div>
       <div class="kpi-val money-val">${tk(netSav)}</div>
       <div class="kpi-sub">${inc>0?`সঞ্চয় হার ${fmtNumStr(savRate)}%`:'লক্ষ্যে জমা'}</div>
+    </div>
+    <div class="kpi" style="--kc:${totalOwe>0?'var(--y)':'var(--g)'}" ${act(()=>{tab=3;debtFilter='all';draw();window.scrollTo?.({top:0,behavior:'smooth'})})}>
+      <div class="kpi-top"><span class="kpi-lbl">ঋণ</span><span class="kpi-ic">${ico('debt','ico-sm')}</span></div>
+      <div class="kpi-val money-val" style="color:${totalOwe>0?'var(--r)':'var(--ink)'}">${tk(totalOwe)}</div>
+      <div class="kpi-sub">${totalOwe>0?`<span class="badge r">আমি দেব</span>${totalGet>0?` <span class="money-val">পাব ${tk(totalGet)}</span>`:''}`:`<span class="badge g">ঋণমুক্ত</span>${totalGet>0?` <span class="money-val">পাব ${tk(totalGet)}</span>`:''}`}</div>
     </div>
   </div>`;
 
@@ -1834,23 +1861,25 @@ const view=[
   </div>`;
 
   const donutCard=`<div class="card">
-    <div class="card-h">
+    <div class="card-h" style="flex-wrap:wrap">
       <h2><span class="h-dot"></span>খাতের অনুপাত</h2>
       <div class="seg" id="donut-seg">
         ${['খরচ','আয়','কন্ট্রিবিউশন'].map(m=>`<button type="button" class="${donutMode===m?'on':''}" ${act(()=>{donutMode=m;activeSlice=-1;draw()})}>${m}</button>`).join('')}
       </div>
     </div>
-    ${interactiveDonut(dData,donutMode)}
-    <div class="mt-3">
-      ${dData.slice(0,6).map(([n,v],i)=>`<div class="meter-row" ${act(()=>drill(n,dList.filter(x=>(x.cat||'—')===n)))}>
-        <div class="meter-head">
-          <i class="row-ic" style="width:34px;height:34px;border-radius:11px;font-size:1rem;--rc:${PALETTE[i%PALETTE.length]}">${icon(n)}</i>
-          <div style="flex:1;min-width:0;font-weight:600;font-size:.9rem">${esc(n)}</div>
-          <b class="money-val" style="font-size:.9rem">${tk(v)}</b>
-        </div>
-        <div class="meter-track" style="margin-left:44px"><div class="meter-fill" style="width:${dData[0]?.[1]?v/dData[0][1]*100:0}%;background:${PALETTE[i%PALETTE.length]}"></div></div>
-      </div>`).join('')}
-    </div>
+    ${dData.length?`<div class="donut-layout">
+      <div>${interactiveDonut(dData,donutMode)}</div>
+      <div class="donut-bars mt-3">
+        ${dData.slice(0,6).map(([n,v],i)=>`<div class="meter-row" ${act(()=>drill(n,dList.filter(x=>(x.cat||'—')===n)))}>
+          <div class="meter-head">
+            <i class="row-ic" style="width:34px;height:34px;border-radius:11px;font-size:1rem;--rc:${PALETTE[i%PALETTE.length]}">${icon(n)}</i>
+            <div style="flex:1;min-width:0;font-weight:600;font-size:.9rem">${esc(n)}</div>
+            <b class="money-val" style="font-size:.9rem">${tk(v)}</b>
+          </div>
+          <div class="meter-track" style="margin-left:44px"><div class="meter-fill" style="width:${dData[0]?.[1]?v/dData[0][1]*100:0}%;background:${PALETTE[i%PALETTE.length]}"></div></div>
+        </div>`).join('')}
+      </div>
+    </div>`:interactiveDonut(dData,donutMode)}
   </div>`;
 
   const cfCard=`<div class="card">
@@ -1879,7 +1908,7 @@ const view=[
     ${recent.length?recent.map(x=>txRowHtml(x)).join(''):`<div class="empty">${ico('tx')}<b>এই মাসে কোনো লেনদেন নেই</b><small>নিচের + বাটনে চাপ দিয়ে প্রথম হিসাব লিখুন।</small><button class="btn btn-primary btn-sm" ${act(()=>txForm())}>${ico('plus','ico-sm')} নতুন লেনদেন</button></div>`}
   </div>`;
 
-  return `${kpis}${billBanner}<div class="bento-2">${nwCard}${healthCard}</div><div class="dash-grid"><div>${cfCard}<div class="mt-3">${recentCard}</div></div><div>${donutCard}</div></div>`;
+  return `${kpis}${billBanner}${donutCard}<div class="bento-2">${nwCard}${healthCard}</div><div class="dash-grid">${cfCard}${recentCard}</div>`;
 },
 
 /* 1: লেনদেন (Advanced Filtering + Instant Live Search + Date Groups) */
