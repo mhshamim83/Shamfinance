@@ -41,13 +41,14 @@ let dbRef=null,pend=0,online=false,failed=false;
 // সিঙ্ক বাটনের রং: লাল = অফলাইন/সমস্যা, নীল = পাঠানো হচ্ছে, সবুজ = সব সিঙ্ক হয়েছে
 const paint=()=>{const b=$('sync');if(b)b.style.background=!online||failed?'#e0524a':pend?'#3b7dd8':'#0e9f75'};
 function say(m){const t=$('toast');t.textContent=m;t.style.opacity=1;setTimeout(()=>t.style.opacity=0,1800)}
-function pushRemote(){pend++;paint();let p;
+function pushRemote(){pend++;paint();let p;const out=JSON.parse(JSON.stringify({...D,budgets:Object.entries(D.budgets)}));
 // undefined মান বাদ দিয়ে পাঠাই, নইলে Firebase সিঙ্ক্রোনাসভাবে ত্রুটি দেয় আর বাটন নীল থেকে যায়
-try{p=dbRef.set(JSON.parse(JSON.stringify(D)))}catch(e){console.error(e);pend--;failed=true;paint();return}
-p.then(()=>{pend--;failed=false;paint()},e=>{console.error(e);pend--;failed=true;paint()})}
+try{p=dbRef.set(out)}catch(e){console.error(e);say('সিঙ্ক ত্রুটি: '+e.message);pend--;failed=true;paint();return}
+p.then(()=>{pend--;failed=false;paint()},e=>{console.error(e);say('সিঙ্ক ত্রুটি: '+e.message);pend--;failed=true;paint()})}
 const toArr=x=>Array.isArray(x)?x:Object.values(x||{});
 // Firebase খালি অ্যারে বা খালি অবজেক্ট সেভ করে না, তাই সেগুলো ফেরত এনে ঠিক করে নিই
-function norm(v){if(!v||typeof v!='object')return null;const d={...blank(),...v,year:v.year||new Date().getFullYear(),budgets:v.budgets||{}};
+function norm(v){if(!v||typeof v!='object')return null;const d={...blank(),...v,year:v.year||new Date().getFullYear(),budgets:{}};
+d.budgets=Object.fromEntries(toArr(v.budgets).filter(p=>Array.isArray(p)&&p.length==2));
 ['accounts','tx','people','goals','bills'].forEach(k=>d[k]=toArr(v[k]));d.bills.forEach(b=>b.paid=b.paid||{});
 d.types=Object.fromEntries(TYPES.map(t=>[t,v.types&&v.types[t]!==undefined?toArr(v.types[t]):['অন্যান্য']]));return d}
 function save(){if(broken){alert('আগের সেভ করা তথ্য পড়া যায়নি, তাই নতুন করে লেখা হচ্ছে না। ব্যাকআপ ইম্পোর্ট করুন।');return}if(dbRef)pushRemote();try{localStorage.setItem(KEY,JSON.stringify(D));const t=$('toast');if(t){t.textContent='✓ সেভ হয়েছে';t.style.opacity=1;setTimeout(()=>t.style.opacity=0,1500)}}catch{alert('ব্রাউজারে সেভ করা গেল না।')}}
