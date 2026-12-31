@@ -265,7 +265,7 @@ dialog::backdrop{background:rgba(9,13,24,.52);backdrop-filter:blur(6px);-webkit-
 /* Hero Card Header */
 header{padding-top:calc(12px + env(safe-area-inset-top))}
 .hero{
-  background:var(--hero);color:#fff;border-radius:28px;padding:18px 20px 16px;
+  background:var(--hero);color:#fff;border-radius:28px;padding:16px 18px 16px;
   position:relative;overflow:hidden;
   box-shadow:0 14px 36px -12px color-mix(in srgb,var(--a) 55%,transparent);
 }
@@ -274,10 +274,10 @@ header{padding-top:calc(12px + env(safe-area-inset-top))}
 }
 .hero::before{width:220px;height:220px;right:-60px;top:-70px;background:radial-gradient(circle,rgba(255,255,255,.18),transparent 70%)}
 .hero::after{width:170px;height:170px;left:-40px;bottom:-80px;background:radial-gradient(circle,rgba(255,255,255,.12),transparent 70%)}
-.hero-top{display:flex;align-items:center;justify-content:space-between;gap:10px;position:relative;z-index:1}
-.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.hero-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;position:relative;z-index:1}
+.brand{display:flex;align-items:center;gap:10px;min-width:0;margin-top:2px}
 .brand-mark{
-  width:38px;height:38px;border-radius:13px;background:rgba(255,255,255,.18);backdrop-filter:blur(8px);
+  width:36px;height:36px;border-radius:12px;background:rgba(255,255,255,.18);backdrop-filter:blur(8px);
   display:grid;place-items:center;border:1px solid rgba(255,255,255,.25);flex:none;
 }
 .brand h1{font-size:1.08rem;font-weight:700;line-height:1.15;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
@@ -285,8 +285,7 @@ header{padding-top:calc(12px + env(safe-area-inset-top))}
   font-size:.73rem;font-weight:600;padding:1px 9px;border-radius:20px;
   background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.24);
 }
-.brand-sub{font-size:.78rem;opacity:.82;line-height:1.2}
-.hero-actions{display:flex;align-items:center;gap:6px;flex:none}
+.hero-actions{display:flex;align-items:center;gap:5px;flex:none;margin-top:-6px;margin-right:-4px}
 .hbtn{
   height:32px;min-width:32px;padding:0 9px;border-radius:20px;display:inline-flex;align-items:center;justify-content:center;gap:5px;
   background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.24);color:#fff;
@@ -300,7 +299,7 @@ header{padding-top:calc(12px + env(safe-area-inset-top))}
 @keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.35);opacity:.65}}
 
 .hero-main{
-  position:relative;z-index:1;margin-top:14px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:nowrap;
+  position:relative;z-index:1;margin-top:16px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:nowrap;
 }
 .hero-bal-col{min-width:0;flex:1}
 .hero-bal-lbl{font-size:.8rem;opacity:.84;display:flex;align-items:center;gap:5px}
@@ -311,7 +310,9 @@ header{padding-top:calc(12px + env(safe-area-inset-top))}
 .h-pill{
   display:inline-flex;align-items:center;gap:4px;font-size:.74rem;font-weight:600;
   padding:2px 9px;border-radius:20px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.18);
+  white-space:nowrap;
 }
+.h-pill svg.ico{width:12px;height:12px;opacity:.92}
 .hero-accs-list{
   list-style:none;margin:0;padding:2px 0 2px 10px;border-left:1px solid rgba(255,255,255,.32);
   font-size:.75rem;line-height:1.48;min-width:0;max-width:52%;flex:none;
@@ -770,7 +771,6 @@ html:has(dialog[open]),html:has(dialog[open]) body{overflow:hidden;overscroll-be
           </div>
           <div>
             <h1>টাকার খাতা <span class="brand-pill" id="who"></span></h1>
-            <div class="brand-sub">দুজনের হিসাব, এক সংসার</div>
           </div>
         </div>
         <div class="hero-actions">
@@ -2358,7 +2358,7 @@ function renderSidebar(){
   sb.innerHTML=`
     <div class="sb-brand">
       <div class="sb-brand-ic">${ico('wallet')}</div>
-      <div><b>টাকার খাতা</b><small>${esc(WHO)} — এক সংসার</small></div>
+      <div><b>টাকার খাতা</b><small>${esc(WHO)}</small></div>
     </div>
     <button class="btn btn-primary sb-add" id="sb-add-btn">${ico('plus','ico-sm')} নতুন লেনদেন</button>
     <div class="sb-nav">
@@ -2420,7 +2420,14 @@ function draw(){
   // Hero balance & badges
   const liq=totalLiquid(),mtx=inM(),mInc=sum(of('আয়',mtx)),mExp=sum(spent(mtx)),mNet=mInc-mExp;
   $('tot').textContent=tk(liq);
-  $('heroBadges').innerHTML=mInc>0?`<span class="h-pill">${yrMode?'বার্ষিক ':''}সঞ্চয় হার ${fmtNumStr(Math.round(mNet/mInc*100))}%</span>`:'';
+  const curRealYM=new Date().toLocaleDateString('en-CA').slice(0,7);
+  const dMonth=isMonthMode(mon)?mon:activeYM(mon);
+  const dLeft=daysLeftInMonth(dMonth);
+  const dPrefix=(yrMode||!mon)?'চলতি':'এই';
+  const dText=dLeft>0?(dLeft===1&&dMonth===curRealYM?'আজ মাসের শেষ দিন':`${dPrefix} মাসে বাকি ${fmtNumStr(dLeft)} দিন`):'মাসটি শেষ হয়েছে';
+  const dTitle=dMonth===curRealYM&&dLeft>0?' title="আজকের দিনসহ হিসাব"':'';
+  $('heroBadges').innerHTML=(mInc>0?`<span class="h-pill">${yrMode?'বার্ষিক ':''}সঞ্চয় হার ${fmtNumStr(Math.round(mNet/mInc*100))}%</span>`:'')
+    +`<span class="h-pill"${dTitle}>${ico('cal','ico-sm')}${dText}</span>`;
   $('accs').innerHTML=D.accounts.map(a=>`<li ${act(()=>drill(a.name,D.tx.filter(t=>t.acc===a.name||t.to===a.name)))}><span>${esc(a.name)}</span><b class="money-val">${tk(bal(a.name))}</b></li>`).join('');
 
   // Render active tab view
