@@ -25,6 +25,8 @@ dialog label{display:block;margin:10px 0;font-size:.9rem;color:var(--mute)}dialo
 </style></head><body>
 <header><section><h1>হালখাতা</h1><div>হাতে মোট টাকা</div><div class="big" id="tot"></div></section></header>
 <main><select id="mon" aria-label="মাস"></select><div id="v"></div></main><div id="dock"><nav id="nav"></nav><button id="add" aria-label="নতুন লেনদেন">+</button></div><div id="toast" role="status"></div><dialog id="dlg"></dialog><input type="file" id="file" accept=".json,application/json" hidden>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
 <script>
 const KEY='halkhata-v1',TYPES=['আয়','খরচ','ধার নিলাম','ধার শোধ দিলাম','ধার দিলাম','ধার ফেরত পেলাম','সঞ্চয় জমা','সঞ্চয় উত্তোলন','ট্রান্সফার','কন্ট্রিবিউশন নিলাম','কন্ট্রিবিউশন দিলাম'];
 const SIGN=[1,-1,1,-1,-1,1,-1,1,0,1,-1],M='জানুয়ারি ফেব্রুয়ারি মার্চ এপ্রিল মে জুন জুলাই আগস্ট সেপ্টেম্বর অক্টোবর নভেম্বর ডিসেম্বর'.split(' ');
@@ -35,7 +37,13 @@ const valid=d=>d&&d.app=='halkhata'&&['tx','accounts','people','goals','bills'].
 let D=blank(),tab=0,mon='',q='',broken=false,acts=[];
 try{const s=localStorage.getItem(KEY);if(s){const d=JSON.parse(s);if(valid(d))D=d;else broken=true}}catch{broken=true}
 const today=()=>{const t=new Date().toLocaleDateString('en-CA'),f=D.year+'-01-01';return t<f?f:t};mon=today().slice(0,7);
-function save(){if(broken){alert('আগের সেভ করা তথ্য পড়া যায়নি, তাই নতুন করে লেখা হচ্ছে না। ব্যাকআপ ইম্পোর্ট করুন।');return}try{localStorage.setItem(KEY,JSON.stringify(D));const t=$('toast');if(t){t.textContent='✓ সেভ হয়েছে';t.style.opacity=1;setTimeout(()=>t.style.opacity=0,1500)}}catch{alert('ব্রাউজারে সেভ করা গেল না।')}}
+let dbRef=null;
+const toArr=x=>Array.isArray(x)?x:Object.values(x||{});
+// Firebase খালি অ্যারে বা খালি অবজেক্ট সেভ করে না, তাই সেগুলো ফেরত এনে ঠিক করে নিই
+function norm(v){if(!v||typeof v!='object')return null;const d={...blank(),...v,year:v.year||new Date().getFullYear(),budgets:v.budgets||{}};
+['accounts','tx','people','goals','bills'].forEach(k=>d[k]=toArr(v[k]));d.bills.forEach(b=>b.paid=b.paid||{});
+d.types=Object.fromEntries(TYPES.map(t=>[t,v.types&&v.types[t]!==undefined?toArr(v.types[t]):['অন্যান্য']]));return d}
+function save(){if(broken){alert('আগের সেভ করা তথ্য পড়া যায়নি, তাই নতুন করে লেখা হচ্ছে না। ব্যাকআপ ইম্পোর্ট করুন।');return}if(dbRef)dbRef.set(D);try{localStorage.setItem(KEY,JSON.stringify(D));const t=$('toast');if(t){t.textContent='✓ সেভ হয়েছে';t.style.opacity=1;setTimeout(()=>t.style.opacity=0,1500)}}catch{alert('ব্রাউজারে সেভ করা গেল না।')}}
 const sum=a=>a.reduce((s,x)=>s+x.amt,0),inM=()=>D.tx.filter(x=>!mon||x.date.startsWith(mon)),of=(t,a=inM())=>a.filter(x=>x.type==t);
 const bal=n=>D.accounts.find(a=>a.name==n).open+D.tx.reduce((s,x)=>s+(x.acc==n?(x.type=='ট্রান্সফার'?-1:SIGN[TYPES.indexOf(x.type)])*x.amt:0)+(x.type=='ট্রান্সফার'&&x.to==n?x.amt:0),0);
 // প্রতিটি ক্লিকযোগ্য জিনিস acts তালিকায় থাকে
@@ -95,6 +103,11 @@ $('tot').textContent=tk(D.accounts.reduce((s,a)=>s+bal(a.name),0));$('v').innerH
 const s=$('q');if(s)s.onchange=()=>{q=s.value;draw()}}
 document.body.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(t)acts[t.dataset.a]()});
 $('mon').onchange=e=>{mon=e.target.value;draw()};$('add').onclick=()=>txForm();draw();
+if(typeof firebase!='undefined'){
+firebase.initializeApp({apiKey:"AIzaSyDA1ma6i6fjyEI1MkxlygnjOtPCXp4aWlY",authDomain:"shamfinance-803db.firebaseapp.com",databaseURL:"https://shamfinance-803db-default-rtdb.firebaseio.com",projectId:"shamfinance-803db",storageBucket:"shamfinance-803db.firebasestorage.app",messagingSenderId:"884291849986",appId:"1:884291849986:web:8c5d3406cddf2b0b3d7c1b"});
+dbRef=firebase.database().ref('halkhata/main');
+dbRef.on('value',s=>{const v=s.val();if(v==null){if(D.tx.length||D.people.length||D.goals.length||D.bills.length)dbRef.set(D);return}const d=norm(v);if(!d)return;D=d;broken=false;try{localStorage.setItem(KEY,JSON.stringify(D))}catch{}draw()},e=>alert('অনলাইন সংযোগ হয়নি: '+e.message));
+}
 // বাংলা সংখ্যা সব জায়গায় হিন্দ শিলিগুড়ির বোল্ড অক্ষরে
 fetch('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@700&display=swap').then(r=>r.text()).then(c=>{const u=c.split('/* bengali */')[1]?.match(/url\((.*?)\)/);if(u)document.fonts.add(new FontFace('HSDigits',u[0],{unicodeRange:'U+9E6-9EF',weight:'100 900'}))}).catch(()=>{});
 </script></body></html>
