@@ -299,29 +299,30 @@ header{padding-top:calc(12px + env(safe-area-inset-top))}
 @keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.35);opacity:.65}}
 
 .hero-main{
-  position:relative;z-index:1;margin-top:16px;display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  position:relative;z-index:1;margin-top:14px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:nowrap;
 }
-.hero-bal-lbl{font-size:.82rem;opacity:.84;display:flex;align-items:center;gap:6px}
-.hero-bal{font-size:2.35rem;font-weight:700;line-height:1.12;margin-top:2px;cursor:pointer;display:inline-block}
+.hero-bal-col{min-width:0;flex:1}
+.hero-bal-lbl{font-size:.8rem;opacity:.84;display:flex;align-items:center;gap:5px}
+.hero-bal{font-size:clamp(1.75rem,7vw,2.35rem);font-weight:700;line-height:1.12;margin-top:2px;cursor:pointer;display:inline-block;white-space:nowrap}
 .hero-bal:active{opacity:.75}
-.hero-badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+.hero-badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.hero-badges:empty{display:none}
 .h-pill{
-  display:inline-flex;align-items:center;gap:4px;font-size:.76rem;font-weight:600;
-  padding:3px 10px;border-radius:20px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.18);
+  display:inline-flex;align-items:center;gap:4px;font-size:.74rem;font-weight:600;
+  padding:2px 9px;border-radius:20px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.18);
 }
-.hero-accs{
-  position:relative;z-index:1;display:flex;gap:8px;overflow-x:auto;padding:12px 0 2px;margin-top:8px;
-  border-top:1px solid rgba(255,255,255,.16);scrollbar-width:none;
+.hero-accs-list{
+  list-style:none;margin:0;padding:2px 0 2px 10px;border-left:1px solid rgba(255,255,255,.32);
+  font-size:.75rem;line-height:1.48;min-width:0;max-width:52%;flex:none;
 }
-.hero-accs::-webkit-scrollbar{display:none}
-.acc-chip{
-  flex:none;display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:14px;
-  background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.18);color:#fff;
-  transition:.15s ease;text-align:left;min-width:118px;
+.hero-accs-list li{
+  display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;
+  padding:1px 4px;border-radius:6px;transition:background .14s ease;
 }
-.acc-chip:hover{background:rgba(255,255,255,.22)}
-.acc-chip span{display:block;font-size:.72rem;opacity:.84;white-space:nowrap}
-.acc-chip b{display:block;font-size:.94rem;white-space:nowrap}
+.hero-accs-list li:hover{background:rgba(255,255,255,.14)}
+.hero-accs-list li:active{opacity:.65}
+.hero-accs-list li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.88}
+.hero-accs-list li b{white-space:nowrap;font-weight:600}
 
 /* Sticky Month Selector Bar */
 #monbar{
@@ -341,20 +342,6 @@ header{padding-top:calc(12px + env(safe-area-inset-top))}
 #mon-trigger{flex:1;min-width:0}
 #mon-trigger .csel-btn{border-radius:16px;min-height:42px;padding:6px 14px;box-shadow:var(--shadow-sm);background:var(--card)}
 #mon-trigger .cs-main{text-align:center;font-size:.98rem}
-
-/* Quick Actions Row */
-.qacts{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:14px}
-.qa{
-  display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 4px;border-radius:18px;
-  background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow-sm);
-  font-size:.78rem;font-weight:600;color:var(--ink2);transition:.16s ease;
-}
-.qa:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--qc) 40%,var(--line))}
-.qa:active{transform:scale(.94)}
-.qa i{
-  width:38px;height:38px;border-radius:13px;display:grid;place-items:center;
-  background:color-mix(in srgb,var(--qc) 14%,transparent);color:var(--qc);
-}
 
 /* Cards & Sections */
 .card{
@@ -536,25 +523,10 @@ header{padding-top:calc(12px + env(safe-area-inset-top))}
   box-shadow:var(--shadow-sm);display:flex;flex-direction:column;gap:10px;
 }
 
-/* Amount Hero Input in Modal */
-.amt-box{
-  background:var(--card2);border:1.5px solid var(--line);border-radius:18px;padding:14px;
-  text-align:center;margin:10px 0;transition:.16s ease;
-}
-.amt-box:focus-within{border-color:var(--a);box-shadow:0 0 0 4px var(--a-soft);background:var(--card)}
-.amt-box-row{display:flex;align-items:center;justify-content:center;gap:4px}
-.amt-box-row span{font-size:1.8rem;font-weight:700;color:var(--mute)}
-.amt-inp{
-  border:0;background:transparent;font-family:'HSDigits','Anek Bangla',sans-serif;
-  font-size:2.2rem;font-weight:700;color:var(--ink);width:100%;max-width:220px;text-align:center;outline:none;padding:0;
-}
-.amt-preview{font-size:.82rem;color:var(--a);font-weight:600;min-height:18px;margin-top:2px}
-.amt-chips{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-top:8px}
-.amt-chip{
-  padding:4px 10px;border-radius:20px;font-size:.76rem;font-weight:600;
-  background:var(--card);border:1px solid var(--line);color:var(--ink2);
-}
-.amt-chip:hover{border-color:var(--a);color:var(--a)}
+/* Simple Compact Amount Input in Modal */
+.amt-simple{position:relative;display:flex;align-items:center}
+.amt-simple>span{position:absolute;left:13px;font-weight:700;color:var(--mute);font-size:1.05rem;pointer-events:none}
+.amt-simple .inp{padding-left:30px;font-weight:600;min-height:44px}
 
 .fld{margin:11px 0}
 .fld>label{display:block;font-size:.82rem;font-weight:600;color:var(--mute);margin-bottom:5px}
@@ -755,14 +727,13 @@ html:has(dialog[open]),html:has(dialog[open]) body{overflow:hidden;overscroll-be
       </div>
 
       <div class="hero-main">
-        <div>
+        <div class="hero-bal-col">
           <div class="hero-bal-lbl">হাতে মোট লিকুইড ব্যালেন্স <span id="balHint" style="opacity:.7">▾</span></div>
           <div class="hero-bal money-val" id="tot">৳০</div>
           <div class="hero-badges" id="heroBadges"></div>
         </div>
+        <ul class="hero-accs-list" id="accs" aria-label="অ্যাকাউন্ট ব্যালেন্স"></ul>
       </div>
-
-      <div class="hero-accs" id="accs"></div>
     </div>
   </header>
 
@@ -900,36 +871,6 @@ const tkShort=n=>{
 };
 const toEnDigits=s=>String(s??'').replace(/[০-৯]/g,d=>'0123456789'['০১২৩৪৫৬৭৮৯'.indexOf(d)]);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-
-/* Safe math evaluator (no eval!) for amount field e.g. "1200+350*2" */
-function safeCalc(expr){
-  const s=toEnDigits(String(expr||'')).replace(/,/g,'').replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').replace(/\s+/g,'');
-  if(!s)return NaN;
-  if(!/^[0-9+\-*/().]+$/.test(s))return NaN;
-  const toks=s.match(/(\d+\.?\d*|\.\d+|[+\-*/()])/g);
-  if(!toks)return NaN;
-  let pos=0;
-  function parseExpr(){
-    let v=parseTerm();
-    while(toks[pos]==='+'||toks[pos]==='-'){const op=toks[pos++];const r=parseTerm();v=op==='+'?v+r:v-r}
-    return v;
-  }
-  function parseTerm(){
-    let v=parseFactor();
-    while(toks[pos]==='*'||toks[pos]==='/'){const op=toks[pos++];const r=parseFactor();if(op==='/'&&r===0)return NaN;v=op==='*'?v*r:v/r}
-    return v;
-  }
-  function parseFactor(){
-    const t=toks[pos];
-    if(t==='-'){pos++;return -parseFactor()}
-    if(t==='+'){pos++;return parseFactor()}
-    if(t==='('){pos++;const v=parseExpr();if(toks[pos]!==')')return NaN;pos++;return v}
-    if(t!==undefined&&/^\d*\.?\d+$/.test(t)){pos++;return parseFloat(t)}
-    return NaN;
-  }
-  const res=parseExpr();
-  return pos===toks.length&&Number.isFinite(res)?Math.round(res*100)/100:NaN;
-}
 
 /* Data Schema (100% compatible with existing Firebase & JSON backups) */
 const blank=()=>({
@@ -1227,9 +1168,11 @@ function renderCselBtn({id,label,sub='',iconStr='',color='',compact=false,extraC
    DATA FORMS & TRANSACTION MODAL (World-Class Fintech Sheet)
    ===================================================================== */
 function closeDlg(){const d=$('dlg');if(d.open)d.close()}
-function showDlg(title,sub,bodyHtml,footHtml=''){
+function showDlg(title,sub,body,foot=''){
   const d=$('dlg');
   dlgActs=[];
+  const bodyHtml=typeof body==='function'?body():(body||'');
+  const footHtml=typeof foot==='function'?foot():(foot||'');
   d.innerHTML=`<div class="dlg-handle"></div>
     <div class="dlg-head"><div><h2>${title}</h2>${sub?`<small>${sub}</small>`:''}</div><button type="button" class="btn-icon" id="dlg-x" aria-label="বন্ধ">${ico('close','ico-sm')}</button></div>
     <div class="dlg-body">${bodyHtml}</div>
@@ -1274,12 +1217,11 @@ function txForm(t,preset={}){
         <label>লেনদেনের ধরন</label>
         ${renderCselBtn({id:'cs-type',label:state.type,sub:TYPE_HINT[state.type]||'',iconStr:ico(state.type==='আয়'?'up':state.type==='খরচ'?'dn':state.type==='ট্রান্সফার'?'swap':'spark','ico-sm'),color:tc})}
       </div>
-      <div class="amt-box">
-        <div class="amt-box-row"><span>৳</span><input id="tx-amt" class="amt-inp" inputmode="decimal" placeholder="0" value="${esc(state.amt)}" autocomplete="off"></div>
-        <div class="amt-preview" id="amt-prev"></div>
-        <div class="amt-chips">
-          ${['+','-','*','='].map(op=>`<button type="button" class="amt-chip" style="min-width:34px;font-weight:700;color:var(--a)" data-op="${op}">${op==='*'?'×':op==='-'?'−':op}</button>`).join('')}
-          ${[100,500,1000,5000].map(v=>`<button type="button" class="amt-chip" data-add="${v}">+${fmtNumStr(v)}</button>`).join('')}
+      <div class="fld">
+        <label>টাকার পরিমাণ (৳)</label>
+        <div class="amt-simple">
+          <span>৳</span>
+          <input id="tx-amt" class="inp" type="number" step="any" min="0" inputmode="decimal" placeholder="0" value="${esc(state.amt)}" autocomplete="off">
         </div>
       </div>
       <div class="fld-2">
@@ -1322,31 +1264,11 @@ function txForm(t,preset={}){
       ${t?`<button type="button" class="btn btn-soft" id="tx-dup" title="একই রকম আরেকটি">${ico('copy','ico-sm')}</button><button type="button" class="btn btn-danger" id="tx-del" title="মুছুন">${ico('trash','ico-sm')}</button>`:''}
     `;
 
-    showDlg(t?'লেনদেন সম্পাদনা':'নতুন লেনদেন',t?fmtDate(t.date)+' • '+t.type:'হিসাব রাখুন সহজে ও দ্রুত (যেমন: 250+120 লিখতে পারেন)',body,foot);
+    showDlg(t?'লেনদেন সম্পাদনা':'নতুন লেনদেন',t?fmtDate(t.date)+' • '+t.type:'লেনদেনের তথ্য পূরণ করুন',body,foot);
 
-    // Sync amount preview (supports quick math!)
-    const amtEl=$('tx-amt'),prevEl=$('amt-prev');
-    const syncAmt=()=>{
-      state.amt=amtEl.value;
-      const val=safeCalc(amtEl.value);
-      if(!amtEl.value.trim()){prevEl.textContent=''}
-      else if(Number.isFinite(val)&&/[+\-*/()]/.test(toEnDigits(amtEl.value))){prevEl.textContent='= '+tk(val)}
-      else if(Number.isFinite(val)&&val>0){prevEl.textContent=tk(val)}
-      else{prevEl.textContent='সঠিক অঙ্ক লিখুন'}
-    };
-    amtEl.oninput=syncAmt;syncAmt();
+    const amtEl=$('tx-amt');
+    amtEl.oninput=()=>{state.amt=amtEl.value};
     if(!t)setTimeout(()=>amtEl.focus(),80);
-    document.querySelectorAll('[data-op]').forEach(b=>b.onclick=()=>{
-      const op=b.dataset.op;
-      if(op==='='){const v=safeCalc(amtEl.value);if(Number.isFinite(v))amtEl.value=String(v)}
-      else{amtEl.value=(amtEl.value||'').replace(/[+\-*/]$/,'')+op}
-      syncAmt();amtEl.focus();
-    });
-    document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{
-      const cur=safeCalc(amtEl.value);
-      amtEl.value=String((Number.isFinite(cur)?cur:0)+(+b.dataset.add));
-      syncAmt();
-    });
     $('tx-date').onchange=e=>{state.date=e.target.value};
     $('tx-desc').oninput=e=>{state.desc=e.target.value};
     $('d-td').onclick=()=>{state.date=td;$('tx-date').value=td;render()};
@@ -1459,8 +1381,8 @@ function txForm(t,preset={}){
     });
 
     $('tx-save').onclick=()=>{
-      const amt=safeCalc(state.amt);
-      if(!(amt>0)){showAlert('সঠিক অঙ্ক দিন','টাকার পরিমাণ শূন্যের চেয়ে বেশি হতে হবে।');return}
+      const amt=parseFloat(toEnDigits(state.amt));
+      if(!(Number.isFinite(amt)&&amt>0)){showAlert('সঠিক অঙ্ক দিন','টাকার পরিমাণ শূন্যের চেয়ে বেশি হতে হবে।');return}
       if(!state.date){showAlert('তারিখ দিন','লেনদেনের তারিখ নির্বাচন করুন।');return}
       if(state.type==='ট্রান্সফার'&&(!state.to||state.to===state.acc)){showAlert('ভুল অ্যাকাউন্ট','ট্রান্সফারের জন্য ভিন্ন একটি অ্যাকাউন্ট বাছুন।');return}
       if(state.type.startsWith('ধার')&&!state.person){showAlert('ব্যক্তি নির্বাচন করুন','ধার-দেনার হিসাব রাখতে ব্যক্তির নাম আবশ্যক।');return}
@@ -1736,7 +1658,7 @@ function openCalcModal(){
       `}
       <div class="calc-res" id="c-out"></div>
     `;
-    showDlg('আর্থিক ক্যালকুলেটর','দ্রুত সঞ্চয় ও কিস্তি পরিকল্পনা করুন',body,`<button class="btn btn-sm" ${dact(closeDlg)}>বন্ধ করুন</button>`);
+    showDlg('আর্থিক ক্যালকুলেটর','দ্রুত সঞ্চয় ও কিস্তি পরিকল্পনা করুন',body,()=>`<button class="btn btn-sm" ${dact(closeDlg)}>বন্ধ করুন</button>`);
     $('cm-dps').onclick=()=>{mode='dps';render()};
     $('cm-emi').onclick=()=>{mode='emi';render()};
     const calc=()=>{
@@ -1854,12 +1776,6 @@ const view=[
   const dList=donutMode==='আয়'?of('আয়',a):donutMode==='কন্ট্রিবিউশন'?of('কন্ট্রিবিউশন দিলাম',a):spread(a);
   const chartYr=mon?+mon.slice(0,4):D.year;
 
-  const qStrip=`<div class="qacts">
-    ${[['আয়','up','var(--g)','আয়'],['খরচ','dn','var(--r)','খরচ'],['ট্রান্সফার','swap','var(--b)','ট্রান্সফার'],['সঞ্চয় জমা','savings','#0d9488','সঞ্চয়'],['ধার দিলাম','debt','var(--p)','ধার']].map(([tp,ic,col,lbl])=>
-      `<button type="button" class="qa" style="--qc:${col}" ${act(()=>txForm(null,{type:tp}))}><i>${ico(ic)}</i>${lbl}</button>`
-    ).join('')}
-  </div>`;
-
   const kpis=`<div class="kpi-grid">
     <div class="kpi" style="--kc:var(--g)" ${act(()=>drill('মোট আয়',of('আয়',a)))}>
       <div class="kpi-top"><span class="kpi-lbl">মোট আয়</span><span class="kpi-ic">${ico('up','ico-sm')}</span></div>
@@ -1903,7 +1819,7 @@ const view=[
         <div class="meter-track" style="margin-left:0"><div class="meter-fill" style="width:${pt/mx*100}%;background:${pt/mx>=.75?'var(--g)':pt/mx>=.45?'var(--y)':'var(--r)'}"></div></div>
         <small class="muted">${tip}</small>
       </div>`).join(''),
-      `<button class="btn btn-sm" ${dact(closeDlg)}>বুঝেছি</button>`);
+      ()=>`<button class="btn btn-sm" ${dact(closeDlg)}>বুঝেছি</button>`);
   })}>
     <div class="card-h"><h2><span class="h-dot" style="background:${health.grade[1]}"></span>আর্থিক স্বাস্থ্য স্কোর</h2><small>বিস্তারিত ›</small></div>
     <div class="health-wrap">
@@ -1963,7 +1879,7 @@ const view=[
     ${recent.length?recent.map(x=>txRowHtml(x)).join(''):`<div class="empty">${ico('tx')}<b>এই মাসে কোনো লেনদেন নেই</b><small>নিচের + বাটনে চাপ দিয়ে প্রথম হিসাব লিখুন।</small><button class="btn btn-primary btn-sm" ${act(()=>txForm())}>${ico('plus','ico-sm')} নতুন লেনদেন</button></div>`}
   </div>`;
 
-  return `${qStrip}${kpis}${billBanner}<div class="bento-2">${nwCard}${healthCard}</div><div class="dash-grid"><div>${cfCard}<div class="mt-3">${recentCard}</div></div><div>${donutCard}</div></div>`;
+  return `${kpis}${billBanner}<div class="bento-2">${nwCard}${healthCard}</div><div class="dash-grid"><div>${cfCard}<div class="mt-3">${recentCard}</div></div><div>${donutCard}</div></div>`;
 },
 
 /* 1: লেনদেন (Advanced Filtering + Instant Live Search + Date Groups) */
@@ -2014,7 +1930,7 @@ const view=[
         showDlg('৫০ / ৩০ / ২০ বাজেট গাইড',mInc>0?`${monLabel(m)} মাসের আয় ${tk(mInc)} অনুযায়ী`:`উদাহরণস্বরূপ মাসিক আয় ${tk(ref)} অনুযায়ী`,
           rows.map(([t,sub,v,c])=>`<div class="ins-item" style="margin-bottom:8px"><i style="--ic:${c}">●</i><div style="flex:1"><b>${t}</b><small class="muted" style="display:block">${sub}</small></div><b class="money-val" style="color:${c}">${tk(v)}</b></div>`).join('')
           +`<small class="muted">প্রতিটি খাতে চাপ দিয়ে আপনার মাসিক বাজেট সীমা ঠিক করুন।</small>`,
-          `<button class="btn btn-sm" ${dact(closeDlg)}>বুঝেছি</button>`);
+          ()=>`<button class="btn btn-sm" ${dact(closeDlg)}>বুঝেছি</button>`);
       })}>${ico('spark','ico-sm')} ৫০/৩০/২০</button>
     </div>
     <div class="ring-hero">
@@ -2360,11 +2276,10 @@ function draw(){
   const go=i=>()=>{closeDlg();tab=i;draw();window.scrollTo?.({top:0,behavior:'smooth'})};
   const nb=(i,on,f)=>`<button type="button" class="${on?'on':''}" ${act(f)}>${ico(i<0?'more':TAB_ICO[i])}<span>${i<0?'আরও':TABS[i]}</span></button>`;
   const more=()=>{
-    const body=`<div class="more-grid">
+    showDlg('আরও মেনু','অন্যান্য সকল ফিচার ও সেটিংস',()=>`<div class="more-grid">
       ${[3,4,5,6,7].map(i=>`<button type="button" class="more-tile" ${dact(go(i))}><i>${ico(TAB_ICO[i])}</i><div><b>${TABS[i]}</b><small>${['দেনা-পাওনা হিসাব','দেওয়া ও নেওয়া','ভবিষ্যৎ লক্ষ্য','মাসিক ও টেমপ্লেট','ব্যাকআপ ও থিম'][i-3]}</small></div></button>`).join('')}
       <button type="button" class="more-tile" ${dact(()=>{closeDlg();openCalcModal()})}><i>${ico('calc')}</i><div><b>ক্যালকুলেটর</b><small>DPS ও ঋণ EMI</small></div></button>
-    </div>`;
-    showDlg('আরও মেনু','অন্যান্য সকল ফিচার ও সেটিংস',body,'');
+    </div>`,'');
   };
   $('nav').innerHTML=[0,1,2].map(i=>nb(i,tab===i,go(i))).join('')+nb(-1,tab>2,more);
 
@@ -2379,14 +2294,8 @@ function draw(){
   // Hero balance & badges
   const liq=totalLiquid(),mtx=inM(),mInc=sum(of('আয়',mtx)),mExp=sum(spent(mtx)),mNet=mInc-mExp;
   $('tot').textContent=tk(liq);
-  $('heroBadges').innerHTML=`
-    <span class="h-pill money-val">${mNet>=0?'↑':'↓'} এই মাসে ${mNet>=0?'+':'−'}${tk(Math.abs(mNet))}</span>
-    ${mInc>0?`<span class="h-pill">সঞ্চয় হার ${fmtNumStr(Math.round(mNet/mInc*100))}%</span>`:''}
-  `;
-  $('accs').innerHTML=D.accounts.map(a=>`<button type="button" class="acc-chip" ${act(()=>drill(a.name,D.tx.filter(t=>t.acc===a.name||t.to===a.name)))}>
-    <span style="font-size:1.15rem">${icon(a.name)}</span>
-    <div><span>${esc(a.name)}</span><b class="money-val">${tk(bal(a.name))}</b></div>
-  </button>`).join('');
+  $('heroBadges').innerHTML=mInc>0?`<span class="h-pill">সঞ্চয় হার ${fmtNumStr(Math.round(mNet/mInc*100))}%</span>`:'';
+  $('accs').innerHTML=D.accounts.map(a=>`<li ${act(()=>drill(a.name,D.tx.filter(t=>t.acc===a.name||t.to===a.name)))}><span>${esc(a.name)}</span><b class="money-val">${tk(bal(a.name))}</b></li>`).join('');
 
   // Render active tab view
   const vEl=$('v');
@@ -2466,12 +2375,11 @@ $('privBtn').onclick=()=>{
 };
 $('sync').onclick=()=>say(!online||failed?'অফলাইন বা সংযোগ সমস্যা — ইন্টারনেট দেখুন':pend?'তথ্য অনলাইনে পাঠানো হচ্ছে…':'✓ সব তথ্য নিরাপদে সিঙ্ক হয়েছে',!online||failed?'err':pend?'':'ok');
 $('tot').onclick=()=>{
-  const body=D.accounts.map(a=>`<div class="row" ${dact(()=>{closeDlg();drill(a.name,D.tx.filter(t=>t.acc===a.name||t.to===a.name))})}>
+  showDlg('কোথায় কত টাকা','মোট ব্যালেন্স: '+tk(totalLiquid()),()=>D.accounts.map(a=>`<div class="row" ${dact(()=>{closeDlg();drill(a.name,D.tx.filter(t=>t.acc===a.name||t.to===a.name))})}>
     <i class="row-ic" style="--rc:var(--b)">${icon(a.name)}</i>
     <div class="row-mid"><div class="row-title">${esc(a.name)}</div><div class="row-sub">চাপলে লেনদেন দেখাবে</div></div>
     <b class="money-val">${tk(bal(a.name))}</b>
-  </div>`).join('');
-  showDlg('কোথায় কত টাকা','মোট ব্যালেন্স: '+tk(totalLiquid()),body,`<button class="btn btn-sm" ${dact(closeDlg)}>বন্ধ করুন</button>`);
+  </div>`).join(''),()=>`<button class="btn btn-sm" ${dact(closeDlg)}>বন্ধ করুন</button>`);
 };
 
 /* File Import */
@@ -2502,7 +2410,7 @@ $('next').onclick=()=>step(1);
 
 let sx=null,sy=0;
 document.body.addEventListener('touchstart',e=>{
-  if(e.touches.length===1&&e.target.closest('main')&&!e.target.closest('input,button,.chart-scroll,.hero-accs,.pills')){
+  if(e.touches.length===1&&e.target.closest('main')&&!e.target.closest('input,button,.chart-scroll,.hero-accs-list,.pills')){
     sx=e.touches[0].clientX;sy=e.touches[0].clientY;
   }else sx=null;
 },{passive:true});
@@ -2590,7 +2498,7 @@ if(U){
   d.addEventListener?.('touchmove',e=>{
     if(!top||window.innerWidth>=640)return;
     const dy=e.touches[0].clientY-y;
-    if(dy>0&&!d.querySelector('form')){pull=dy;d.style.transform=`translateY(${dy}px)`}
+    if(dy>8&&!d.querySelector('form')){pull=dy;d.style.transform=`translateY(${dy}px)`}
   },{passive:true});
   const done=()=>{d.style.transition='transform .2s ease';d.style.transform='';if(pull>95)d.close();pull=0;top=false};
   d.addEventListener?.('touchend',done);
