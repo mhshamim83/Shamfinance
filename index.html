@@ -22,9 +22,10 @@ section{background:var(--card);border-radius:20px;padding:16px;margin-top:12px;b
 dialog{background:var(--card);color:var(--ink);border:0;border-radius:26px 26px 0 0;width:100%;max-width:480px;max-height:90dvh;margin:auto auto 0;padding:20px}dialog::backdrop{background:#0008;backdrop-filter:blur(3px)}
 dialog label{display:block;margin:10px 0;font-size:.9rem;color:var(--mute)}dialog input,dialog select{width:100%;background:var(--bg);font-size:1rem}dialog form>button{margin-top:8px;padding:11px 22px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 #toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 18px;border-radius:30px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:9}
+#monbar{display:flex;gap:8px;margin-top:12px}#monbar #mon{flex:1;margin:0;text-align:center;text-align-last:center}#prev,#next{width:56px;border-radius:30px;font-size:1.6rem;line-height:1;color:var(--a);font-weight:700}
 </style></head><body>
 <header><section style="position:relative"><h1>হালখাতা <span id="who"></span></h1><a href="./" style="position:absolute;top:12px;right:46px;color:#fff;border:1px solid #fff8;border-radius:20px;padding:2px 12px;text-decoration:none;font-size:.85rem">⇄ বদলান</a><div>হাতে মোট টাকা</div><div class="big" id="tot"></div><button id="sync" aria-label="সিঙ্ক অবস্থা" title="সিঙ্ক অবস্থা" style="position:absolute;top:16px;right:16px;width:18px;height:18px;border-radius:50%;padding:0;border:2px solid #fff;background:#e0524a"></button></section></header>
-<main><select id="mon" aria-label="মাস"></select><div id="v"></div></main><div id="dock"><nav id="nav"></nav><button id="add" aria-label="নতুন লেনদেন">+</button></div><div id="toast" role="status"></div><dialog id="dlg"></dialog><input type="file" id="file" accept=".json,application/json" hidden>
+<main><div id="monbar"><button id="prev" aria-label="আগের মাস">‹</button><select id="mon" aria-label="মাস"></select><button id="next" aria-label="পরের মাস">›</button></div><div id="v"></div></main><div id="dock"><nav id="nav"></nav><button id="add" aria-label="নতুন লেনদেন">+</button></div><div id="toast" role="status"></div><dialog id="dlg"></dialog><input type="file" id="file" accept=".json,application/json" hidden>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
 <script>
@@ -125,4 +126,10 @@ dbRef.on('value',s=>{loaded=true;const v=s.val();if(v==null){if(D.tx.length||D.p
 fetch('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@700&display=swap').then(r=>r.text()).then(c=>{const u=c.split('/* bengali */')[1]?.match(/url\((.*?)\)/);if(u)document.fonts.add(new FontFace('HSDigits',u[0],{unicodeRange:'U+9E6-9EF',weight:'100 900'}))}).catch(()=>{});
 if(U)$('who').textContent='— '+WHO;
 else document.body.insertAdjacentHTML('beforeend','<div style="position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;justify-content:center;gap:16px;padding:28px;text-align:center"><h1>হালখাতা</h1><div>কার হিসাব দেখবেন?</div>'+[['shamim','👨 শামীম','#8f1730'],['sonia','👩 সোনিয়া','#0e7c66']].map(([u,n,c])=>'<a href="?u='+u+'" style="background:'+c+';color:#fff;text-decoration:none;border-radius:24px;padding:28px;font-size:1.6rem;font-weight:600">'+n+'</a>').join('')+'</div>');
+// মাস বদল: ‹ › বাটন বা পাতায় ডানে-বামে আঙুল টানা
+function step(d){const o=[...($('mon').options||[])].map(x=>x.value).filter(Boolean);let i=o.indexOf(mon);i=i<0?(d>0?0:o.length-1):i+d;if(i<0||i>=o.length)return say(d>0?'এর পরের মাস নেই':'এর আগের মাস নেই');mon=o[i];draw()}
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+let sx=null,sy=0;
+document.body.addEventListener('touchstart',e=>{sx=e.touches.length==1&&e.target.closest('main')&&!e.target.closest('input,select')?e.touches[0].clientX:null;if(sx!=null)sy=e.touches[0].clientY},{passive:true});
+document.body.addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;if(Math.abs(dx)>70&&Math.abs(dx)>2*Math.abs(dy))step(dx<0?1:-1)},{passive:true});
 </script></body></html>
