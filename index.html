@@ -565,12 +565,18 @@ header{padding-top:calc(12px + env(safe-area-inset-top))}
 
 /* Simple Compact Amount Input in Modal */
 .amt-simple{position:relative;display:flex;align-items:center}
-.amt-simple>span{position:absolute;left:13px;font-weight:700;color:var(--mute);font-size:1.05rem;pointer-events:none}
-.amt-simple .inp{padding-left:30px;font-weight:600;min-height:44px}
+.amt-simple>span{position:absolute;left:12px;font-weight:700;color:var(--mute);font-size:1.08rem;pointer-events:none}
+.amt-simple .inp{padding-left:28px;padding-right:10px;font-weight:700;font-size:1.02rem;height:48px;min-height:48px;background:var(--card);border-radius:12px}
 
-.fld{margin:11px 0}
-.fld>label{display:block;font-size:.82rem;font-weight:600;color:var(--mute);margin-bottom:5px}
-.fld-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fld{margin:11px 0;min-width:0}
+.fld>label{display:block;font-size:.82rem;font-weight:600;color:var(--mute);margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fld-2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:end;margin:10px 0}
+.fld-2>.fld{margin:0;min-width:0}
+.fld-2 .csel-btn.compact{min-height:48px;padding:7px 9px;gap:6px}
+.fld-2 .csel-btn.compact .cs-left{gap:7px}
+.fld-2 .csel-btn.compact .cs-main{font-size:.9rem}
+.fld-2 .csel-btn.compact .cs-sub{font-size:.71rem}
+.dd-opt.sel .do-lbl{font-weight:700}
 
 /* Bottom Mobile Navigation Dock */
 #dock{
@@ -852,6 +858,8 @@ const TYPE_COLOR={
   'ধার দিলাম':'var(--p)','ধার ফেরত পেলাম':'var(--g)','সঞ্চয় জমা':'#0d9488','সঞ্চয় উত্তোলন':'var(--y)',
   'ট্রান্সফার':'var(--b)','কন্ট্রিবিউশন নিলাম':'var(--g)','কন্ট্রিবিউশন দিলাম':'#db2777'
 };
+const signColor=tp=>{const i=TYPES.indexOf(tp);if(i<0)return '';return SIGN[i]>0?'var(--g)':SIGN[i]<0?'var(--r)':'var(--b)'};
+const signSym=tp=>{const i=TYPES.indexOf(tp);if(i<0)return '';return SIGN[i]>0?'+':SIGN[i]<0?'−':'⇄'};
 const M='জানুয়ারি ফেব্রুয়ারি মার্চ এপ্রিল মে জুন জুলাই আগস্ট সেপ্টেম্বর অক্টোবর নভেম্বর ডিসেম্বর'.split(' ');
 const M_SHORT='জানু ফেব্রু মার্চ এপ্রিল মে জুন জুলাই আগ সেপ্টে অক্টো নভে ডিসে'.split(' ');
 const TABS=['সারাংশ','লেনদেন','বাজেট','ধার-দেনা','কন্ট্রিবিউশন','সঞ্চয়','বিল','সেটিংস'];
@@ -1140,7 +1148,7 @@ function openDropdown({anchor,title,options,value,searchable=false,onSelect,onAd
       return `<div class="dd-opt${sel?' sel':''}" role="option" aria-selected="${sel}" ${pickAct}>
         <div class="do-ic" style="${o.color?'background:color-mix(in srgb,'+o.color+' 14%,transparent);color:'+o.color:''}">${o.iconHtml||esc(o.icon||icon(o.label))}</div>
         <div class="do-mid">
-          <span class="do-lbl">${esc(o.label)}</span>
+          <span class="do-lbl"${o.labelColor?` style="color:${o.labelColor}"`:""}>${esc(o.label)}</span>
           ${o.sub?`<span class="do-sub">${esc(o.sub)}</span>`:''}
         </div>
         <div class="do-right">
@@ -1222,12 +1230,12 @@ function openMonthPicker(anchor){
   dd.onclose=()=>{anchor?.setAttribute('aria-expanded','false');dd.classList.remove('pop')};
 }
 
-function renderCselBtn({id,label,sub='',iconStr='',color='',compact=false,extraCls=''}){
+function renderCselBtn({id,label,sub='',iconStr='',color='',labelColor='',compact=false,extraCls=''}){
   return `<button type="button" class="csel-btn${compact?' compact':''} ${extraCls}" id="${id}" aria-expanded="false" aria-haspopup="listbox">
     <span class="cs-left">
       ${iconStr?`<span class="cs-ic" style="${color?'background:color-mix(in srgb,'+color+' 14%,transparent);color:'+color:''}">${iconStr}</span>`:''}
       <span class="cs-txt">
-        <span class="cs-main">${esc(label||'নির্বাচন করুন')}</span>
+        <span class="cs-main"${labelColor?` style="color:${labelColor}"`:''}>${esc(label||'নির্বাচন করুন')}</span>
         ${sub?`<span class="cs-sub">${esc(sub)}</span>`:''}
       </span>
     </span>
@@ -1276,7 +1284,7 @@ function txForm(t,preset={}){
     const segType=['খরচ','আয়','ট্রান্সফার'].includes(state.type)?state.type:'other';
     const goalCats=state.type.startsWith('সঞ্চয়')?D.goals.map(g=>g.name):[];
     const cats=[...new Set([...goalCats,...(D.types[state.type]||[]),state.cat].filter(Boolean))];
-    const tc=TYPE_COLOR[state.type]||'var(--a)';
+    const tc=signColor(state.type)||TYPE_COLOR[state.type]||'var(--a)';
     const td=today();
     const yest=new Date(td+'T12:00:00');yest.setDate(yest.getDate()-1);const yd=yest.toLocaleDateString('en-CA');
 
@@ -1284,29 +1292,31 @@ function txForm(t,preset={}){
       <div class="seg full mb-2" id="tx-seg">
         ${[['খরচ','খরচ'],['আয়','আয়'],['ট্রান্সফার','ট্রান্সফার'],['other','অন্যান্য']].map(([k,l])=>`<button type="button" data-seg="${k}" class="${segType===k?'on':''}">${l}</button>`).join('')}
       </div>
-      <div class="fld">
-        <label>লেনদেনের ধরন</label>
-        ${renderCselBtn({id:'cs-type',label:state.type,sub:TYPE_HINT[state.type]||'',iconStr:ico(state.type==='আয়'?'up':state.type==='খরচ'?'dn':state.type==='ট্রান্সফার'?'swap':'spark','ico-sm'),color:tc})}
-      </div>
-      <div class="fld">
-        <label>টাকার পরিমাণ (৳)</label>
-        <div class="amt-simple">
-          <span>৳</span>
-          <input id="tx-amt" class="inp" type="number" step="any" min="0" inputmode="decimal" placeholder="0" value="${esc(state.amt)}" autocomplete="off">
-        </div>
-      </div>
       <div class="fld-2">
-        <div class="fld" style="margin:0">
-          <label>${isTr?'হতে (অ্যাকাউন্ট)':'অ্যাকাউন্ট'}</label>
-          ${renderCselBtn({id:'cs-acc',label:state.acc,sub:'ব্যালেন্স: '+tk(bal(state.acc)),iconStr:icon(state.acc),compact:true})}
+        <div class="fld">
+          <label>লেনদেনের ধরন</label>
+          ${renderCselBtn({id:'cs-type',label:state.type,sub:TYPE_HINT[state.type]||'',iconStr:ico(state.type==='আয়'?'up':state.type==='খরচ'?'dn':state.type==='ট্রান্সফার'?'swap':'spark','ico-sm'),color:tc,labelColor:tc,compact:true})}
         </div>
-        ${isTr?`<div class="fld" style="margin:0">
+        ${isTr?`<div class="fld">
           <label>কোন অ্যাকাউন্টে</label>
           ${renderCselBtn({id:'cs-to',label:state.to||'বাছুন',sub:state.to?'ব্যালেন্স: '+tk(bal(state.to)):'অন্য অ্যাকাউন্ট',iconStr:state.to?icon(state.to):'⇄',compact:true,color:'var(--b)'})}
-        </div>`:`<div class="fld" style="margin:0">
-          <label>খাত / ক্যাটাগরি</label>
-          ${renderCselBtn({id:'cs-cat',label:state.cat||'বাছুন',sub:cats.length+'টি খাত',iconStr:icon(state.cat||'অন্যান্য'),compact:true})}
+        </div>`:`<div class="fld">
+          <label>খাত</label>
+          ${renderCselBtn({id:'cs-cat',label:state.cat||'বাছুন',sub:fmtNumStr(cats.length)+'টি খাত',iconStr:icon(state.cat||'অন্যান্য'),compact:true})}
         </div>`}
+      </div>
+      <div class="fld-2">
+        <div class="fld">
+          <label>টাকার অংক</label>
+          <div class="amt-simple">
+            <span style="color:${tc}">৳</span>
+            <input id="tx-amt" class="inp" type="number" step="any" min="0" inputmode="decimal" placeholder="0" value="${esc(state.amt)}" autocomplete="off">
+          </div>
+        </div>
+        <div class="fld">
+          <label>${isTr?'হতে (অ্যাকাউন্ট)':'অ্যাকাউন্ট'}</label>
+          ${renderCselBtn({id:'cs-acc',label:state.acc,sub:tk(bal(state.acc)),iconStr:icon(state.acc),compact:true})}
+        </div>
       </div>
       ${isDebt?`<div class="fld">
         <label>ব্যক্তি / প্রতিষ্ঠান *</label>
@@ -1349,10 +1359,11 @@ function txForm(t,preset={}){
       const list=onlyOther?TYPES.filter(x=>!['খরচ','আয়','ট্রান্সফার'].includes(x)):TYPES;
       openDropdown({
         anchor,title:'লেনদেনের ধরন বাছুন',value:state.type,
-        options:list.map(tp=>({
-          value:tp,label:tp,sub:TYPE_HINT[tp]||'',color:TYPE_COLOR[tp],
+        options:list.map(tp=>{const sc=signColor(tp);return {
+          value:tp,label:tp,sub:TYPE_HINT[tp]||'',color:sc,labelColor:sc,
+          right:signSym(tp),rightColor:sc,
           iconHtml:ico(tp==='আয়'?'up':tp==='খরচ'?'dn':tp==='ট্রান্সফার'?'swap':'spark','ico-sm')
-        })),
+        }}),
         onSelect:val=>{
           state.type=val;
           state.cat=D.types[val]?.[0]||'অন্যান্য';
@@ -1488,7 +1499,7 @@ function entityForm(title,fields,val,onSave,onDel){
   const body=`<form id="efrm">${rFields.map(([k,l,t,opts])=>{
     const cur=val[k]||(opts?opts[0]||'':'');
     return `<div class="fld"><label>${esc(l)}</label>${
-      opts?`<input type="hidden" name="${k}" value="${esc(cur)}">${renderCselBtn({id:'efs-'+k,label:cur||'বাছুন',iconStr:icon(cur)})}`
+      opts?`<input type="hidden" name="${k}" value="${esc(cur)}">${renderCselBtn({id:'efs-'+k,label:cur||'বাছুন',iconStr:icon(cur),color:opts===TYPES?signColor(cur):'',labelColor:opts===TYPES?signColor(cur):''})}`
       :`<input class="inp" name="${k}" type="${t||'text'}" value="${esc(val[k]??'')}" ${t==='number'?'step="any" inputmode="decimal"':''} placeholder="${esc(l)}">`
     }</div>`;
   }).join('')}</form>`;
@@ -1498,8 +1509,8 @@ function entityForm(title,fields,val,onSave,onDel){
     if(!opts)return;
     const btn=$('efs-'+k),hid=$('efrm').querySelector(`[name="${k}"]`);
     btn.onclick=()=>openDropdown({
-      anchor:btn,title:l,value:hid.value,options:opts.map(x=>({value:x,label:x,icon:icon(x)})),
-      onSelect:v=>{hid.value=v;btn.querySelector('.cs-main').textContent=v;const ci=btn.querySelector('.cs-ic');if(ci)ci.textContent=icon(v)}
+      anchor:btn,title:l,value:hid.value,options:opts.map(x=>{const sc=opts===TYPES?signColor(x):'';return {value:x,label:x,icon:icon(x),color:sc,labelColor:sc,right:opts===TYPES?signSym(x):'',rightColor:sc}}),
+      onSelect:v=>{hid.value=v;const cm=btn.querySelector('.cs-main'),ci=btn.querySelector('.cs-ic');cm.textContent=v;if(opts===TYPES){const sc=signColor(v);cm.style.color=sc;if(ci){ci.style.background=`color-mix(in srgb,${sc} 14%,transparent)`;ci.style.color=sc}}if(ci)ci.textContent=icon(v)}
     });
   });
   if(onDel)$('ef-del').onclick=async()=>{
@@ -2444,7 +2455,7 @@ function draw(){
     if(s)s.oninput=()=>{q=s.value;paintTxResults()};
     $('flt-type').onclick=()=>openDropdown({
       anchor:$('flt-type'),title:'ধরন অনুযায়ী ফিল্টার',value:fType,
-      options:[{value:'',label:'সব ধরন',icon:'📋'},...TYPES.map(tp=>({value:tp,label:tp,sub:TYPE_HINT[tp],color:TYPE_COLOR[tp]}))],
+      options:[{value:'',label:'সব ধরন',icon:'📋'},...TYPES.map(tp=>{const sc=signColor(tp);return {value:tp,label:tp,sub:TYPE_HINT[tp],color:sc,labelColor:sc,right:signSym(tp),rightColor:sc}})],
       onSelect:v=>{fType=v;draw()}
     });
     $('flt-acc').onclick=()=>openDropdown({
