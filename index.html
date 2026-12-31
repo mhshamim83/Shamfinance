@@ -41,7 +41,7 @@ const bal=n=>D.accounts.find(a=>a.name==n).open+D.tx.reduce((s,x)=>s+(x.acc==n?(
 // প্রতিটি ক্লিকযোগ্য জিনিস acts তালিকায় থাকে
 const act=f=>'data-a="'+(acts.push(f)-1)+'"';
 const ICONS=[['নগদ \\(মোবাইল','📱'],['ফারজানা|পরিবার','👨‍👩‍👧'],['মাহা','👧'],['কন্ট্রিবিউশন|ওয়াইফ','🎁'],['বাবা','👨'],['^মা$|: মা$','👩'],['ভাই|বোন','🧑‍🤝‍🧑'],['বেতন','💼'],['রোগী|প্র্যাকটিস|চিকিৎসা','🩺'],['ব্যবসা','🏪'],['ফ্রিল্যান্স','💻'],['বোনাস|ভাতা','🎉'],['উপহার','🎀'],['বাজার|খাবার','🛒'],['খাওয়া','🍽️'],['ভাড়া|বাড়ি|জমি','🏠'],['বিদ্যুৎ','💡'],['গ্যাস|পানি','🔥'],['মোবাইল|ইন্টারনেট|সাবস্ক্রি|বিকাশ|রকেট','📱'],['যাতায়াত|ভ্রমণ|পিকনিক','🚌'],['বিনোদন','🎬'],['শিক্ষা|বই','📚'],['পোশাক','👕'],['দান','🤲'],['কিস্তি|ঋণ|কর$|শোধ','🧾'],['হাতখরচ|নগদ','💵'],['ব্যাংক|DPS|FDR|সঞ্চয়|তহবিল|বিনিয়োগ','🏦'],['কার্ড','💳'],['ধার|ফেরত','🤝'],['ট্রান্সফার|ক্যাশ','🔁']];
-const icon=l=>(ICONS.find(([k])=>new RegExp(k).test(l))||[0,'📌'])[1];
+const icon=l=>M.includes(l)?(M.indexOf(l)+1).toLocaleString('bn-BD'):(ICONS.find(([k])=>new RegExp(k).test(l))||[0,'📌'])[1];
 const row=(l,sub,r,f)=>`<div class="row" ${f?act(f):''}><i class="ic" style="font-style:normal">${icon(String(l))}</i><span>${esc(l)}<small>${esc(sub)}</small></span><b>${r}</b></div>`;
 const box=(h,b)=>`<section><h2>${h}</h2>${b||'<small>এখনো কিছু নেই।</small>'}</section>`,btn=(l,f)=>`<button ${act(f)}>${l}</button> `;
 const meter=(l,v,max,txt,c='var(--g)',f)=>`<div ${f?act(f):''}>${row(l,'',txt)}<div class="bar"><i style="width:${max?Math.max(0,Math.min(100,v/max*100)):0}%;background:${c}"></i></div></div>`;
