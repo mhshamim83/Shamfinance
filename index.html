@@ -41,7 +41,10 @@ let dbRef=null,pend=0,online=false,failed=false;
 // সিঙ্ক বাটনের রং: লাল = অফলাইন/সমস্যা, নীল = পাঠানো হচ্ছে, সবুজ = সব সিঙ্ক হয়েছে
 const paint=()=>{const b=$('sync');if(b)b.style.background=!online||failed?'#e0524a':pend?'#3b7dd8':'#0e9f75'};
 function say(m){const t=$('toast');t.textContent=m;t.style.opacity=1;setTimeout(()=>t.style.opacity=0,1800)}
-function pushRemote(){pend++;paint();dbRef.set(D).then(()=>{pend--;failed=false;paint()},()=>{pend--;failed=true;paint()})}
+function pushRemote(){pend++;paint();let p;
+// undefined মান বাদ দিয়ে পাঠাই, নইলে Firebase সিঙ্ক্রোনাসভাবে ত্রুটি দেয় আর বাটন নীল থেকে যায়
+try{p=dbRef.set(JSON.parse(JSON.stringify(D)))}catch(e){console.error(e);pend--;failed=true;paint();return}
+p.then(()=>{pend--;failed=false;paint()},e=>{console.error(e);pend--;failed=true;paint()})}
 const toArr=x=>Array.isArray(x)?x:Object.values(x||{});
 // Firebase খালি অ্যারে বা খালি অবজেক্ট সেভ করে না, তাই সেগুলো ফেরত এনে ঠিক করে নিই
 function norm(v){if(!v||typeof v!='object')return null;const d={...blank(),...v,year:v.year||new Date().getFullYear(),budgets:v.budgets||{}};
