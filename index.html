@@ -23,16 +23,18 @@ dialog{background:var(--card);color:var(--ink);border:0;border-radius:26px 26px 
 dialog label{display:block;margin:10px 0;font-size:.9rem;color:var(--mute)}dialog input,dialog select{width:100%;background:var(--bg);font-size:1rem}dialog form>button{margin-top:8px;padding:11px 22px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 #toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 18px;border-radius:30px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:9}
 </style></head><body>
-<header><section style="position:relative"><h1>হালখাতা</h1><div>হাতে মোট টাকা</div><div class="big" id="tot"></div><button id="sync" aria-label="সিঙ্ক অবস্থা" title="সিঙ্ক অবস্থা" style="position:absolute;top:16px;right:16px;width:18px;height:18px;border-radius:50%;padding:0;border:2px solid #fff;background:#e0524a"></button></section></header>
+<header><section style="position:relative"><h1>হালখাতা <span id="who"></span></h1><a href="./" style="position:absolute;top:12px;right:46px;color:#fff;border:1px solid #fff8;border-radius:20px;padding:2px 12px;text-decoration:none;font-size:.85rem">⇄ বদলান</a><div>হাতে মোট টাকা</div><div class="big" id="tot"></div><button id="sync" aria-label="সিঙ্ক অবস্থা" title="সিঙ্ক অবস্থা" style="position:absolute;top:16px;right:16px;width:18px;height:18px;border-radius:50%;padding:0;border:2px solid #fff;background:#e0524a"></button></section></header>
 <main><select id="mon" aria-label="মাস"></select><div id="v"></div></main><div id="dock"><nav id="nav"></nav><button id="add" aria-label="নতুন লেনদেন">+</button></div><div id="toast" role="status"></div><dialog id="dlg"></dialog><input type="file" id="file" accept=".json,application/json" hidden>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
 <script>
-const KEY='halkhata-v1',TYPES=['আয়','খরচ','ধার নিলাম','ধার শোধ দিলাম','ধার দিলাম','ধার ফেরত পেলাম','সঞ্চয় জমা','সঞ্চয় উত্তোলন','ট্রান্সফার','কন্ট্রিবিউশন নিলাম','কন্ট্রিবিউশন দিলাম'];
+const Q=new URLSearchParams(location.search).get('u'),U=Q=='shamim'||Q=='sonia'?Q:'',WHO=U=='sonia'?'সোনিয়া':'শামীম';
+// শামীমের আগের তথ্য আগের জায়গাতেই থাকে, সোনিয়ারটা সম্পূর্ণ আলাদা
+const KEY=U=='sonia'?'halkhata-v1-sonia':'halkhata-v1',PATH=U=='sonia'?'halkhata/sonia':'halkhata/main',TYPES=['আয়','খরচ','ধার নিলাম','ধার শোধ দিলাম','ধার দিলাম','ধার ফেরত পেলাম','সঞ্চয় জমা','সঞ্চয় উত্তোলন','ট্রান্সফার','কন্ট্রিবিউশন নিলাম','কন্ট্রিবিউশন দিলাম'];
 const SIGN=[1,-1,1,-1,-1,1,-1,1,0,1,-1],M='জানুয়ারি ফেব্রুয়ারি মার্চ এপ্রিল মে জুন জুলাই আগস্ট সেপ্টেম্বর অক্টোবর নভেম্বর ডিসেম্বর'.split(' ');
 const TABS=['সারাংশ','লেনদেন','বাজেট','ধার-দেনা','কন্ট্রিবিউশন','সঞ্চয়','বিল','সেটিংস'];
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),tk=n=>'৳'+Math.round(n*100/100).toLocaleString('bn-BD'),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const blank=()=>({app:'halkhata',v:1,year:new Date().getFullYear(),accounts:['হাতে নগদ','ব্যাংক','বিকাশ'].map(name=>({name,open:0})),types:Object.fromEntries(TYPES.map(t=>[t,['অন্যান্য']])),tx:[],budgets:{},people:[],goals:[],bills:[]});
+const blank=()=>({app:'halkhata',v:1,year:new Date().getFullYear(),accounts:['হাতে নগদ','ব্যাংক','বিকাশ'].map(name=>({name,open:0})),types:Object.fromEntries(TYPES.map(t=>[t,({'আয়':['বেতন','ব্যবসা','উপহার'],'খরচ':['বাজার','বাসা ভাড়া','বিদ্যুৎ বিল','মোবাইল','যাতায়াত','চিকিৎসা','শিক্ষা','পোশাক','হাতখরচ']}[t]||[]).concat('অন্যান্য')])),tx:[],budgets:{},people:[],goals:[],bills:[]});
 const valid=d=>d&&d.app=='halkhata'&&['tx','accounts','people','goals','bills'].every(k=>Array.isArray(d[k]))&&d.types&&d.budgets;
 let D=blank(),tab=0,mon='',q='',broken=false,acts=[];
 try{const s=localStorage.getItem(KEY);if(s){const d=JSON.parse(s);if(valid(d))D=d;else broken=true}}catch{broken=true}
@@ -51,7 +53,8 @@ function norm(v){if(!v||typeof v!='object')return null;const d={...blank(),...v,
 d.budgets=Object.fromEntries(toArr(v.budgets).filter(p=>Array.isArray(p)&&p.length==2));
 ['accounts','tx','people','goals','bills'].forEach(k=>d[k]=toArr(v[k]));d.bills.forEach(b=>b.paid=b.paid||{});
 d.types=Object.fromEntries(TYPES.map(t=>[t,v.types&&v.types[t]!==undefined?toArr(v.types[t]):['অন্যান্য']]));return d}
-function save(){if(broken){alert('আগের সেভ করা তথ্য পড়া যায়নি, তাই নতুন করে লেখা হচ্ছে না। ব্যাকআপ ইম্পোর্ট করুন।');return}if(dbRef)pushRemote();try{localStorage.setItem(KEY,JSON.stringify(D));const t=$('toast');if(t){t.textContent='✓ সেভ হয়েছে';t.style.opacity=1;setTimeout(()=>t.style.opacity=0,1500)}}catch{alert('ব্রাউজারে সেভ করা গেল না।')}}
+let loaded=false,hadLocal=false;try{hadLocal=!!localStorage.getItem(KEY)}catch{}
+function save(){if(dbRef&&!loaded&&(online||!hadLocal)){alert('অনলাইন থেকে তথ্য এখনো আসেনি। একটু পরে আবার করুন।');return}if(broken){alert('আগের সেভ করা তথ্য পড়া যায়নি, তাই নতুন করে লেখা হচ্ছে না। ব্যাকআপ ইম্পোর্ট করুন।');return}if(dbRef)pushRemote();try{localStorage.setItem(KEY,JSON.stringify(D));const t=$('toast');if(t){t.textContent='✓ সেভ হয়েছে';t.style.opacity=1;setTimeout(()=>t.style.opacity=0,1500)}}catch{alert('ব্রাউজারে সেভ করা গেল না।')}}
 const sum=a=>a.reduce((s,x)=>s+x.amt,0),inM=()=>D.tx.filter(x=>!mon||x.date.startsWith(mon)),of=(t,a=inM())=>a.filter(x=>x.type==t);
 const bal=n=>D.accounts.find(a=>a.name==n).open+D.tx.reduce((s,x)=>s+(x.acc==n?(x.type=='ট্রান্সফার'?-1:SIGN[TYPES.indexOf(x.type)])*x.amt:0)+(x.type=='ট্রান্সফার'&&x.to==n?x.amt:0),0);
 // প্রতিটি ক্লিকযোগ্য জিনিস acts তালিকায় থাকে
@@ -87,8 +90,8 @@ function item(list,title,fields,x,rename){form(title,fields,x||{},o=>{if(!o.name
 function catForm(type,old){form(type+' — খাত',[['name','খাতের নাম']],{name:old},o=>{const a=D.types[type];if(!o.name||(o.name!=old&&a.includes(o.name))){alert('আলাদা একটি নাম দিন।');return false}if(!old)return void a.push(o.name);a[a.indexOf(old)]=o.name;D.tx.forEach(t=>{if(t.type==type&&t.cat==old)t.cat=o.name});if(type=='খরচ'&&old in D.budgets&&o.name!=old){D.budgets[o.name]=D.budgets[old];delete D.budgets[old]}},old&&(()=>{D.types[type]=D.types[type].filter(c=>c!=old);if(type=='খরচ')delete D.budgets[old]}))}
 const pf=[['name','নাম'],['owe','আগের দেনা','number'],['get','আগের পাওনা','number'],['due','ফেরতের তারিখ','date'],['note','নোট']],gf=[['name','সঞ্চয়ের খাত'],['goal','লক্ষ্য টাকা','number'],['prior','আগের জমা','number']],bf=[['name','বিল/কিস্তির নাম'],['amt','টাকা','number'],['day','মাসের কত তারিখ','number']],af=[['name','অ্যাকাউন্টের নাম'],['open','শুরুর টাকা','number']];
 const renAcc=(a,b)=>D.tx.forEach(t=>{if(t.acc==a)t.acc=b;if(t.to==a)t.to=b}),renPer=(a,b)=>D.tx.forEach(t=>{if(t.person==a)t.person=b});
-function backup(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D,null,1)],{type:'application/json'}));a.download='halkhata-backup-'+new Date().toLocaleDateString('en-CA')+'.json';a.click()}
-$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=JSON.parse(await f.text());if(!valid(d))throw 0;if(confirm('এখনকার সব তথ্য বদলে ব্যাকআপের তথ্য বসবে। ঠিক আছে?')){D=d;broken=false;mon='';save();draw()}}catch{alert('এটা সঠিক ব্যাকআপ ফাইল নয়।')}};
+function backup(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D,null,1)],{type:'application/json'}));a.download='halkhata-'+(U||'shamim')+'-backup-'+new Date().toLocaleDateString('en-CA')+'.json';a.click()}
+$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=JSON.parse(await f.text());if(!valid(d))throw 0;if(confirm(WHO+'-এর এখনকার সব তথ্য বদলে ব্যাকআপের তথ্য বসবে। ঠিক আছে?')){D=d;broken=false;mon='';save();draw()}}catch{alert('এটা সঠিক ব্যাকআপ ফাইল নয়।')}};
 function donut(a){const t=a.reduce((s,x)=>s+x[1],0);if(!t)return'';const C=['#e0524a','#d98e0b','#0e9f75','#3b7dd8','#8b62c9','#1a9fb0','#c45583','#7d9a2c'];let p=0;
 const top=a.slice(0,7).map(x=>x[1]),rest=t-top.reduce((s,x)=>s+x,0);if(rest>0)top.push(rest);
 return`<div class="donut" style="background:conic-gradient(${top.map((v,i)=>`${C[i]} ${p}% ${p+=v/t*100}%`).join(',')})"><div><small>মোট</small>${tk(t)}</div></div>`}
@@ -112,12 +115,14 @@ const s=$('q');if(s)s.onchange=()=>{q=s.value;draw()}}
 document.body.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(t)acts[t.dataset.a]()});
 $('mon').onchange=e=>{mon=e.target.value;draw()};$('add').onclick=()=>txForm();draw();
 $('sync').onclick=()=>say(!online||failed?'লাল: অফলাইন বা সমস্যা, ইন্টারনেট দেখুন':pend?'নীল: তথ্য পাঠানো হচ্ছে…':'সবুজ: সব তথ্য সিঙ্ক হয়েছে');
-if(typeof firebase!='undefined'){
+if(U&&typeof firebase!='undefined'){
 firebase.initializeApp({apiKey:"AIzaSyDA1ma6i6fjyEI1MkxlygnjOtPCXp4aWlY",authDomain:"shamfinance-803db.firebaseapp.com",databaseURL:"https://shamfinance-803db-default-rtdb.firebaseio.com",projectId:"shamfinance-803db",storageBucket:"shamfinance-803db.firebasestorage.app",messagingSenderId:"884291849986",appId:"1:884291849986:web:8c5d3406cddf2b0b3d7c1b"});
-dbRef=firebase.database().ref('halkhata/main');
+dbRef=firebase.database().ref(PATH);
 firebase.database().ref('.info/connected').on('value',s=>{online=!!s.val();paint()});
-dbRef.on('value',s=>{const v=s.val();if(v==null){if(D.tx.length||D.people.length||D.goals.length||D.bills.length)pushRemote();return}const d=norm(v);if(!d)return;D=d;broken=false;try{localStorage.setItem(KEY,JSON.stringify(D))}catch{}draw()},e=>alert('অনলাইন সংযোগ হয়নি: '+e.message));
+dbRef.on('value',s=>{loaded=true;const v=s.val();if(v==null){if(D.tx.length||D.people.length||D.goals.length||D.bills.length)pushRemote();return}const d=norm(v);if(!d)return;D=d;broken=false;try{localStorage.setItem(KEY,JSON.stringify(D))}catch{}draw()},e=>alert('অনলাইন সংযোগ হয়নি: '+e.message));
 }
 // বাংলা সংখ্যা সব জায়গায় হিন্দ শিলিগুড়ির বোল্ড অক্ষরে
 fetch('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@700&display=swap').then(r=>r.text()).then(c=>{const u=c.split('/* bengali */')[1]?.match(/url\((.*?)\)/);if(u)document.fonts.add(new FontFace('HSDigits',u[0],{unicodeRange:'U+9E6-9EF',weight:'100 900'}))}).catch(()=>{});
+if(U)$('who').textContent='— '+WHO;
+else document.body.insertAdjacentHTML('beforeend','<div style="position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;justify-content:center;gap:16px;padding:28px;text-align:center"><h1>হালখাতা</h1><div>কার হিসাব দেখবেন?</div>'+[['shamim','👨 শামীম','#8f1730'],['sonia','👩 সোনিয়া','#0e7c66']].map(([u,n,c])=>'<a href="?u='+u+'" style="background:'+c+';color:#fff;text-decoration:none;border-radius:24px;padding:28px;font-size:1.6rem;font-weight:600">'+n+'</a>').join('')+'</div>');
 </script></body></html>
