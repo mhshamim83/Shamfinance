@@ -105,7 +105,10 @@ const view=[
 ()=>box('সঞ্চয় লক্ষ্য',D.goals.map(g=>{const s=t=>sum(of(t,D.tx).filter(x=>x.cat==g.name)),h=g.prior+s('সঞ্চয় জমা')-s('সঞ্চয় উত্তোলন');return meter(g.name,h,g.goal,tk(h)+' / '+tk(g.goal),'var(--g)',()=>item(D.goals,'লক্ষ্য',gf,g))}).join(''))+btn('+ লক্ষ্য',()=>item(D.goals,'নতুন লক্ষ্য',gf)),
 ()=>{const m=mon||today().slice(0,7);return box(M[+m.slice(5)-1]+' মাসের বিল ও কিস্তি',D.bills.map(b=>row(b.name,'তারিখ: '+b.day,tk(b.amt),()=>item(D.bills,'বিল',bf,b))+btn(b.paid[m]?'✓ দেওয়া হয়েছে':'বাকি আছে',()=>{b.paid[m]=!b.paid[m];save();draw()})).join(''))+btn('+ বিল/কিস্তি',()=>item(D.bills,'নতুন বিল',bf))+'<p><small>টাকার হিসাব আলাদা করে লেনদেনে লিখুন।</small></p>'},
 ()=>box('ব্যাকআপ',btn('এক্সপোর্ট (JSON)',backup)+btn('ইম্পোর্ট',()=>$('file').click())+'<p><small>তথ্য শুধু এই ব্রাউজারে থাকে। ব্রাউজারের ডেটা মুছলে হারিয়ে যাবে, তাই নিয়মিত এক্সপোর্ট করুন।</small></p>')+box('অ্যাকাউন্ট',D.accounts.map(a=>row(a.name,'শুরুর টাকা',tk(a.open),()=>item(D.accounts,'অ্যাকাউন্ট',af,a,renAcc))).join('')+btn('+ অ্যাকাউন্ট',()=>item(D.accounts,'নতুন অ্যাকাউন্ট',af)))+TYPES.map(t=>box(t+' — খাত',(D.types[t]||=[]).map(c=>btn(esc(c),()=>catForm(t,c))).join('')+btn('+ নতুন',()=>catForm(t,'')))).join('')];
-function draw(){acts=[];const go=i=>()=>{$('dlg').close?.();tab=i;draw();window.scrollTo?.(0,0)},ICON=['🏠','🧾','🎯','🤝','🎁','🏦','📅','⚙️'];
+function draw(){
+// দুজনের হিসাবই জানুয়ারি ২০২৭ থেকে শুরু
+if(!(D.year>=2027))D.year=2027;
+if(mon&&mon<'2027-01'&&!D.tx.some(x=>x.date.startsWith(mon)))mon=today().slice(0,7);acts=[];const go=i=>()=>{$('dlg').close?.();tab=i;draw();window.scrollTo?.(0,0)},ICON=['🏠','🧾','🎯','🤝','🎁','🏦','📅','⚙️'];
 const nb=(i,on,f)=>`<button class="${on?'on':''}" ${act(f)}><span>${i<0?'☰':ICON[i]}</span>${i<0?'আরও':TABS[i]}</button>`;
 const more=()=>{const d=$('dlg');d.innerHTML=`<h2>আরও</h2><div class="grid">${[3,4,5,6,7].map(i=>`<button ${act(go(i))}>${ICON[i]} ${TABS[i]}</button>`).join('')}<button ${act(()=>d.close())}>বন্ধ করুন</button></div>`;d.showModal()};
 $('nav').innerHTML=[0,1,2].map(i=>nb(i,tab==i,go(i))).join('')+nb(-1,tab>2,more);
